@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Travel Diary 2026</title>
+<meta name="description" content="An animated map of India and Sri Lanka that replays a year of travel, trip by trip. Planes, trains and taxis draw routes from Mumbai, visited states and Sri Lanka turn yellow, and a railway-station signboard names each stop in English and the local language. Tap a trip or a month to replay it, and choose from four colors in light, bright or dark mode. A travel wrapped, year in review or places visited map with a travel diary title.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700&family=Noto+Sans+Gujarati:wght@700&family=Noto+Sans+Kannada:wght@700&family=Noto+Sans+Sinhala:wght@700&family=Noto+Sans+Tamil:wght@700&family=Yatra+One&display=swap">
+<style>
+:root{color-scheme:dark;--panel:#3a0822;--text:#fff;--acc:#ffd21a;--soft:#f3b6cd;--line:#6d2a49;--ink:#3a0822;--sea:#d3175c;--lit:#ffd21a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--text);transition:background .25s;font:500 17px/1.45 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,.num,.hi,.en,.mon{font-family:"Yatra One",Mukta,serif;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:start}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+main{display:grid;grid-template:"head" "stage" "side" "look"/minmax(0,1fr)}
+@media(min-width:900px){main{height:100dvh;min-height:640px;grid-template:"head stage" auto "side stage" minmax(0,1fr) "look stage" auto/minmax(360px,30vw) minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{grid-area:head;padding:22px 24px 16px}
+h1{font-size:clamp(36px,4vw,52px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:var(--acc)}
+.look{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;grid-area:look;padding:10px 24px 12px 18px;border-top:1px solid var(--line)}.look div{display:flex}
+.look button{min-height:44px}
+#hues button{width:40px;display:grid;place-items:center}
+#hues i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--line)}
+#hues [aria-pressed=true] i{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--text)}
+#modes button{padding:0 11px;font-size:15px;color:var(--soft);border-bottom:3px solid var(--line)}
+#modes [aria-pressed=true]{color:var(--text);font-weight:700;border-color:var(--acc)}
+</style>
+<header><h1 id="title">My Travel Diary</h1><p id="sub">Where 2026 took me</p></header>
+<style>
+.stage{grid-area:stage;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--sea)}
+.view{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.map{position:relative;pointer-events:none;height:min(112vw,62dvh);min-height:340px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.now{position:absolute;top:14px;inset-inline:18px;display:flex;justify-content:space-between;align-items:baseline;pointer-events:none;color:#fff}
+.now .mon{font-size:clamp(34px,5vw,60px);line-height:1}
+.now .num{font-size:clamp(28px,4vw,48px);line-height:1}
+.now span{background:var(--ink);padding:6px 14px;border-radius:8px}.now small{font:700 16px Mukta,sans-serif}
+.board{position:relative;pointer-events:none;width:min(440px,86%);margin:0 auto 18px;color:var(--ink);z-index:1}
+.board::before,.board::after{content:"";position:absolute;top:50%;bottom:-18px;width:14px;background:var(--ink);left:14%;z-index:-1}
+.board::after{left:auto;right:14%}
+.sign{background:var(--lit);border:4px solid var(--ink);border-radius:8px;padding:5px;text-align:center}
+.sign div{border:2px solid var(--ink);border-radius:3px;padding:7px 10px 6px}
+.sign p{margin:0}.hi:is(:lang(si),:lang(gu),:lang(ta),:lang(kn)){font-family:"Noto Sans Sinhala","Noto Sans Gujarati","Noto Sans Tamil","Noto Sans Kannada",sans-serif;font-weight:700;font-size:23px;line-height:1.47}.hi{font-size:27px;line-height:1.25}.en{font-size:32px;line-height:1.1}.sub{font-weight:700;font-size:16px}
+.flip{animation:flip .34s}@keyframes flip{0%{transform:scaleY(1)}45%{transform:scaleY(.03)}100%{transform:scaleY(1)}}
+.plat{background:var(--panel);border-top:8px solid var(--lit);padding:12px 18px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.btn{min-height:44px;padding:0 20px;border-radius:8px;background:var(--lit);color:var(--ink);font-weight:700}
+.btn.alt{background:none;color:var(--text);box-shadow:inset 0 0 0 2px var(--line)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;flex:1 1 330px}
+.months button{min-height:44px;font-size:14px;padding:0;text-align:center;color:var(--soft)}
+.months button::before{content:"";display:block;height:9px;border-radius:5px;background:var(--line);margin:0 2px 3px}
+.months button:disabled{cursor:default;opacity:.65}
+.months .done::before{background:var(--lit)}.months .on::before{background:var(--text)}.months .on{color:var(--text);font-weight:700}
+@media(max-width:600px){.en{font-size:27px}}
+@media(min-width:900px){.map{height:auto}}
+</style>
+<section class="stage" aria-label="Animated map">
+<div class="view"><canvas id="c" role="img" aria-label="Map of India with the year's routes from Mumbai; the trips are listed on this page"></canvas><div class="map"><div class="now"><span class="mon" id="mon">Jan</span><span class="num"><b id="km" style="font-weight:400">0</b> <small>km</small></span></div></div>
+<div class="board"><div class="sign" id="sign"><div><p class="hi" id="hi" lang="mr">मुंबई</p><p class="en" id="en">Mumbai</p><p class="sub" id="bs">Home station</p></div></div></div></div>
+<div class="plat"><button class="btn" id="play">Play</button><button class="btn alt" id="all">Full map</button><div class="months" id="months"></div></div>
+</section>
+<style>
+.side{grid-area:side;padding:4px 24px 20px;overflow-y:auto}
+.tot{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;margin:6px 0 14px}
+.tot b{display:block;font-size:36px;line-height:1.05;color:var(--acc)}.tot span{font-size:15px;color:var(--soft)}
+ol{list-style:none;margin:0;padding:0}
+li button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 12px;margin-inline:-12px;width:calc(100% + 24px);border-radius:8px;align-items:baseline;transition:background .2s}
+li+li{border-top:1px solid var(--line)}
+li button:hover{background:var(--line)}li button.on{background:var(--lit);color:var(--ink)}
+li .m{font-weight:700;color:var(--acc)}li .p{font-weight:700;font-size:18px;line-height:1.3}li .k{white-space:nowrap}
+li .v{grid-column:2/-1;font-size:15px;color:var(--soft)}li .on .m,li .on .v{color:var(--ink)}
+.note{font-size:14px;color:var(--soft);margin:16px 0 0}.note a{color:inherit}
+</style>
+<section class="side" aria-label="Trips"><div class="tot" id="tot"></div><ol id="list"></ol>
+<p class="note">Distances are straight lines and include the way back. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and Natural Earth; boundaries are approximate, not an official map.</p></section>
+<div class="look"><div id="hues" role="group" aria-label="Color"></div><div id="modes" role="group" aria-label="Mode"></div></div>
+</main>
+<script>
+// ---- The year. by / back: plane | train | car. side: where the map label sits (l r t b).
+// hi: the name in the local script, lang: its language code (Hindi if left out).
+// via: a transit point, drawn but not counted. abroad: not counted as an Indian state. group: label used when zoomed out.
+const HOME={name:"Mumbai",hi:"मुंबई",lang:"mr",ll:[72.88,19.08],state:"Maharashtra",side:"l"};
+const PL={
+delhi:{name:"Delhi",hi:"दिल्ली",ll:[77.21,28.61],state:"Delhi",side:"r"},
+colombo:{name:"Colombo airport",hi:"කොළඹ",lang:"si",ll:[79.88,7.18],state:"Sri Lanka",side:"l",via:1,abroad:1,group:"Sri Lanka"},
+yala:{name:"Yala National Park",hi:"යාල",lang:"si",ll:[81.52,6.37],state:"Sri Lanka",side:"t",abroad:1,group:"Sri Lanka"},
+hiri:{name:"Hiriketiya",hi:"හිරිකැටිය",lang:"si",ll:[80.71,5.963],state:"Sri Lanka",side:"t",abroad:1,group:"Sri Lanka"},
+mirissa:{name:"Mirissa",hi:"මිරිස්ස",lang:"si",ll:[80.46,5.95],state:"Sri Lanka",side:"b",abroad:1,group:"Sri Lanka"},
+ahangama:{name:"Ahangama",hi:"අහංගම",lang:"si",ll:[80.37,5.97],state:"Sri Lanka",side:"l",abroad:1,group:"Sri Lanka"},
+lonavala:{name:"Lonavala",hi:"लोणावळा",lang:"mr",ll:[73.41,18.75],state:"Maharashtra",side:"r"},
+goa:{name:"Goa",hi:"गोंय",lang:"kok",ll:[73.95,15.45],state:"Goa",side:"l"},
+bk:{name:"Banaskantha",hi:"બનાસકાંઠા",lang:"gu",ll:[72.43,24.17],state:"Gujarat",side:"t"},
+chennai:{name:"Chennai",hi:"சென்னை",lang:"ta",ll:[80.27,13.08],state:"Tamil Nadu",side:"r"},
+surat:{name:"Surat",hi:"સુરત",lang:"gu",ll:[72.83,21.17],state:"Gujarat",side:"l"},
+amd:{name:"Ahmedabad",hi:"અમદાવાદ",lang:"gu",ll:[72.57,23.02],state:"Gujarat",side:"r"},
+blr:{name:"Bengaluru",hi:"ಬೆಂಗಳೂರು",lang:"kn",ll:[77.59,12.97],state:"Karnataka",side:"b"}};
+const go=(k,by)=>({...PL[k],by});
+const YEAR={title:"My Travel Diary",year:2026,home:HOME,
+trips:[
+{m:0,stops:[go('delhi','train')],back:'plane',how:'Train there, flight back'},
+{m:1,label:'Sri Lanka',stops:[go('colombo','plane'),go('mirissa','car'),go('yala','car'),go('hiri','car'),go('ahangama','car')],backVia:go('colombo','car'),back:'plane',how:'Mirissa, Yala, Hiriketiya and Ahangama by car, flights both ways'},
+{m:4,stops:[go('lonavala','car')],back:'car',how:'By road'},
+{m:5,stops:[go('goa','plane')],back:'plane',how:'Flights both ways'},
+{m:5,stops:[go('bk','train')],back:'train',how:'Train both ways'},
+{m:6,stops:[go('chennai','plane')],back:'plane',how:'Flights both ways'},
+{m:9,stops:[go('surat','train'),go('amd','train')],back:'train',how:'Train all the way'},
+{m:10,stops:[go('delhi','plane')],back:'plane',how:'Flights both ways'},
+{m:11,stops:[go('amd','train')],back:'train',how:'Train both ways'},
+{m:11,stops:[go('blr','plane')],back:'plane',how:'Flights both ways'}
+]};
+</script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
+// Looks: one row per color, one set per mode. Keys: panel text acc soft line | ink sea sea2 land
+const LIT='#ffd21a',WH='#fff',HUES={
+pink:{name:'Rani pink',light:'#fff3f7 #3a0822 #b80f4c #85405c #f3cbd9 #3a0822 #ffcfdf #ffbdd2 #ffffff',bright:'#3a0822 #ffffff #ffd21a #f3b6cd #6d2a49 #3a0822 #d3175c #bd0f4f #f59dbd',dark:'#15060d #ffffff #ffd21a #d3a0b4 #45192d #15060d #2e0b1c #3f1128 #7d3355'},
+blue:{name:'Railway blue',light:'#f1f7ff #0a1d4a #1458c4 #41598a #c9dcf6 #0a1d4a #c8e1ff #b3d4fd #ffffff',bright:'#0a1d4a #ffffff #ffd21a #b9d2f7 #2b4580 #0a1d4a #1d6fe0 #155fc8 #a9d0ff',dark:'#060b18 #ffffff #ffd21a #9fb3d6 #1c2c50 #060b18 #0c1a38 #13264d #35558f'},
+green:{name:'Monsoon green',light:'#f0fbf6 #06302a #0a7359 #376a5d #c3e6d8 #06302a #bfeedd #a9e4cf #ffffff',bright:'#06302a #ffffff #ffd21a #aee3d0 #22594e #06302a #0f9a7a #0b896c #a8e6cf',dark:'#04120f #ffffff #ffd21a #94c2b4 #16382f #04120f #08241d #0e332a #2c6f5c'},
+purple:{name:'Jamun purple',light:'#f8f4ff #220a47 #6427c9 #5f4a88 #dccdf7 #220a47 #e0d0ff #d2bcfd #ffffff',bright:'#220a47 #ffffff #ffd21a #d3bff8 #4b2b80 #220a47 #7a3be0 #6c2fd0 #cdb2ff',dark:'#0d0519 #ffffff #ffd21a #b9a6da #2d1a4d #0d0519 #1b0d33 #281447 #5b3d94'}};
+let INK,SEA,SEA2,LAND,look={hue:'pink',mode:'bright'};
+const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,fmt=n=>Math.round(n).toLocaleString('en-IN');
+// projection
+const R=Math.PI/180,my=a=>Math.log(Math.tan(Math.PI/4+a*R/2))/R,K=1000/29.22,P=([a,b])=>[(a-68.177)*K,(my(37.0917)-my(b))*K],MW=1000,MH=P([68,5.9])[1];
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out=t=>1-Math.pow(1-cl(t),3);
+const dist=(a,b)=>{const s=Math.sin((b[1]-a[1])*R/2)**2+Math.cos(a[1]*R)*Math.cos(b[1]*R)*Math.sin((b[0]-a[0])*R/2)**2;return 12742*Math.asin(Math.sqrt(s))};
+// timeline
+const Y=YEAR,home=Y.home,legs=[],flips=[{t:-9,hi:home.hi,lang:home.lang,en:home.name,sub:'Home station'}],lit={[home.state]:{t:.3,at:P(home.ll)}},shown=[{...home,t:.2}],spans=[],marks=[];
+let clock=1.5;
+for(const tr of Y.trips){let cur=home;const start=clock,first=legs.length;
+ const go=(to,by,back)=>{const d=dist(cur.ll,to.ll),dur=back?.5+d/4500:.95+d/2800,a=P(cur.ll),b=P(to.ll),dx=b[0]-a[0],dy=b[1]-a[1],k=(by=='plane'?.2:.1)*(dx<0?-1:1);
+  legs.push({a,b,q:[(a[0]+b[0])/2+dy*k,(a[1]+b[1])/2-dx*k],t0:clock,t1:clock+dur,d,by,back,m:tr.m});clock+=dur;cur=to};
+ for(const s of tr.stops){flips.push({t:clock,hi:s.hi,lang:s.lang,en:s.name,sub:`${MON[tr.m]}, ${fmt(dist(home.ll,s.ll))} km from ${home.name}`});
+  go(s,s.by);lit[s.state]??={t:clock-.08,at:P(s.ll)};shown.push({...s,t:clock,trip:spans.length});if(!s.abroad&&!marks.some(m=>m.s==s.state))marks.push({s:s.state,t:clock});clock+=.45}
+ if(tr.backVia)go(tr.backVia,tr.backVia.by,true);go(home,tr.back||'plane',true);
+ const cars=legs.slice(first).filter(l=>l.by=='car');for(const l of legs.slice(first)){const g=l.by=='car'?cars:[l],X=g.flatMap(l=>[l.a[0],l.b[0]]),Yy=g.flatMap(l=>[l.a[1],l.b[1]]);l.box=[Math.min(...X),Math.min(...Yy),Math.max(...X),Math.max(...Yy)]}
+ clock+=.1;
+ spans.push({t0:start,t1:clock-.02,km:legs.filter(l=>l.t0>=start).reduce((s,l)=>s+l.d,0)})}
+const END=clock+.05,DUR=END+1.2,total=legs.reduce((s,l)=>s+l.d,0);
+flips.push({t:END,hi:'भारत और श्रीलंका',en:'India and Sri Lanka',sub:`${Y.trips.length} trips and ${fmt(total)} km in ${Y.year}`});
+const pt=(l,u)=>{const v=1-u;return[v*v*l.a[0]+2*v*u*l.q[0]+u*u*l.b[0],v*v*l.a[1]+2*v*u*l.q[1]+u*u*l.b[1]]};
+const ang=(l,u)=>Math.atan2((1-u)*(l.q[1]-l.a[1])+u*(l.b[1]-l.q[1]),(1-u)*(l.q[0]-l.a[0])+u*(l.b[0]-l.q[0]));
+// page text and controls
+$('title').textContent=Y.title;$('sub').textContent=`Where ${Y.year} took me`;
+const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const tots=['states and UTs','places','trips','km'].map(l=>{const d=mk('div'),b=mk('b','num','0');d.append(b,mk('span','',l));$('tot').append(d);return b});
+const rows=Y.trips.map((tr,i)=>{const li=mk('li'),b=mk('button');b.append(mk('span','m',MON[tr.m]),mk('span','p',tr.label||tr.stops.map(s=>s.name).join(', ')),mk('span','k',fmt(spans[i].km)+' km'),
+  mk('span','v',tr.how));
+ b.onclick=()=>trip(i,true);li.append(b);$('list').append(li);return b});
+const mons=MON.map((m,i)=>{const b=mk('button','',m[0]),j=Y.trips.findIndex(t=>t.m==i);b.setAttribute('aria-label',j<0?`${m}, no trips`:`Replay from ${m}`);b.disabled=j<0;b.onclick=()=>trip(j);$('months').append(b);return b});
+// state
+let tt=still?DUR:0,playing=!still,stop=DUR,W=0,H=0,D=1,k=1,cam=null,vel=[0,0,0],last=0,raf=0,flip=-1,halo=null,all=null;const ST={};
+const wake=()=>{if(!raf&&all){last=0;raf=requestAnimationFrame(tick)}};
+function trip(i,only){tt=spans[i].t0;stop=only?spans[i].t1:DUR;playing=true;if(still){tt=stop;playing=false}
+ if(only&&innerWidth<900)document.querySelector('.stage').scrollIntoView({behavior:still?'auto':'smooth'});wake()}
+$('play').onclick=()=>{if(playing)playing=false;else{if(tt>=DUR-.01)tt=still?DUR:0;stop=DUR;playing=!still}wake()};
+$('all').onclick=()=>{tt=DUR;playing=false;wake()};
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),i=hit(e.clientX-r.left,e.clientY-r.top);if(i!=null)trip(i,true)};
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect();cv.style.cursor=hit(e.clientX-r.left,e.clientY-r.top)!=null?'pointer':''};
+const S=([a,b])=>[(a-cam[0])*cam[2]+W/2,(b-cam[1])*cam[2]+(H-BOT+TOP)/2];
+let TOP=60,BOT=150;
+const hit=(px,py)=>{if(!cam)return null;let best=null,bd=26;for(const s of shown){if(s.trip==null||s.t>tt)continue;const[a,b]=S(P(s.ll)),d=Math.hypot(px-a,py-b);if(d<=bd){bd=d;best=s.trip}}return best};
+const goal=()=>{const h=H-TOP-BOT,full=[MW/2,MH/2,Math.min((W-24)/MW,(h-24)/MH)],t=tt+.25;if(t<1.4||tt>=END-.1)return full;
+ const l=legs.filter(l=>l.t0<=t).at(-1)||legs[0],B=l.box,bw=B[2]-B[0],bh=B[3]-B[1],pad=l.by=='car'?70:cl(Math.max(bw,bh)*1.1,130,200),w=bw+pad,hh=bh+pad;
+ return[(B[0]+B[2])/2,(B[1]+B[3])/2,cl(Math.min(W/w,h/hh),full[2],full[2]*(l.by=='car'?9:3))]};
+function plane(){x.beginPath();x.moveTo(40,0);x.quadraticCurveTo(34,-7,22,-7);for(const[a,b]of[[8,-7],[-12,-40],[-22,-40],[-10,-7],[-28,-6],[-37,-17],[-44,-17],[-38,0],[-44,17],[-37,17],[-28,6],[-10,7],[-22,40],[-12,40],[8,7],[22,7]])x.lineTo(a,b);x.quadraticCurveTo(34,7,40,0);x.closePath()}
+const rr=(a,b,w,h,r,c)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=c;x.fill()};
+const put=(a,b,r,s,f)=>{x.save();x.translate(a,b);x.rotate(r);x.scale(s,s);f();x.restore()};
+function vehicle(l,u,g){const[a,b]=S(pt(l,u)),r=ang(l,u),A=S(l.a),B=S(l.b),L=Math.hypot(A[0]-B[0],A[1]-B[1]),z=k*.72*g*cl(L/110,.5,1);
+ if(l.by=='plane'){const h=Math.sin(Math.PI*u),s=(1.05+h*.5)*z;
+  put(a+h*20*k,b+h*32*k,r,s*.92,()=>{plane();x.fillStyle='rgba(58,8,34,.28)';x.fill()});
+  put(a,b,r,s,()=>{plane();x.lineWidth=7;x.lineJoin='round';x.strokeStyle=INK;x.stroke();x.fillStyle=WH;x.fill()});return}
+ if(l.by=='car'){put(a,b,r,1.2*z,()=>{rr(-31,-19,62,38,12,INK);rr(-26,-14,52,28,8,'#1c1c1c');rr(-13,-12,24,24,4,'#ffc400');rr(12,-11,6,22,2,'#bfe6f5');rr(-20,-10,5,20,2,'#bfe6f5')});return}
+ for(let i=3;i>=0;i--){const v=u-i*62*z/L;if(v<0)continue;const[c,d]=S(pt(l,v));put(c,d,ang(l,v),z,()=>{rr(-30,-17,60,34,i?6:14,INK);rr(-26,-13,52,26,i?4:11,i?'#1668c7':'#e8420f');rr(-18,-4,i?36:22,8,3,WH)})}}
+function draw(){const[cx,cy,z]=cam,oy=(H-BOT+TOP)/2;x.setTransform(D,0,0,D,0,0);x.fillStyle=SEA;x.fillRect(0,0,W,H);
+ x.drawImage(halo,(-60-cx)*z+W/2,(-60-cy)*z+oy,(MW+120)*z,(MH+120)*z);
+ x.setTransform(D*z,0,0,D*z,D*(W/2-cx*z),D*(oy-cy*z));x.lineJoin='round';
+ x.lineWidth=4*k/z;x.strokeStyle=INK;x.stroke(all);x.fillStyle=LAND;x.fill(all);
+ for(const s in lit){const L=lit[s],q=(tt-L.t)/.75;if(q<=0)continue;if(q>=1){x.fillStyle=LIT;x.fill(ST[s]);continue}
+  x.save();x.clip(ST[s]);x.fillStyle=WH;x.beginPath();x.arc(...L.at,out(q)*420+4,0,7);x.fill();x.fillStyle=LIT;x.beginPath();x.arc(...L.at,Math.max(0,out(q-.08)*420-14),0,7);x.fill();x.restore()}
+ x.lineWidth=1.5*k/z;x.stroke(all);
+ x.setTransform(D,0,0,D,0,0);x.lineCap='round';let act=null;
+ for(const l of legs){if(tt<l.t0)break;const u=ease(cl((tt-l.t0)/(l.t1-l.t0)));if(tt<l.t1+.06)act=[l,u];
+  const f=l.back?1-cl((tt-END)/.5):1;if(!f)continue;x.globalAlpha=f;x.beginPath();for(let i=0;i<=36;i++)x.lineTo(...S(pt(l,u*i/36)));
+  x.setLineDash(l.back?[1,9*k]:[]);if(look.mode=='dark'){x.lineWidth=(l.back?5.5:8)*k;x.strokeStyle=WH;x.stroke()}x.lineWidth=(l.back?3:4.6)*k;x.strokeStyle=INK;x.stroke();x.setLineDash([]);x.globalAlpha=1}
+ const fs=Math.round(13+3*(k-.75)/.35);x.font=`700 ${fs}px Mukta,sans-serif`;x.textBaseline='middle';
+ const near=z>Math.min((W-24)/MW,(H-TOP-BOT-24)/MH)*2.4,seen=new Set();
+ for(const s0 of shown){let s=s0;const q=out((tt-s.t)/.35);if(q<=0)continue;const[a,b]=S(P(s.ll)),p=(tt-s.t)/.7;
+  if(p<1){x.beginPath();x.arc(a,b,(14+48*out(p))*k,0,7);x.lineWidth=6*(1-p);x.strokeStyle=WH;x.stroke()}
+  for(const[r,c]of[[7.5,INK],[4,WH]]){x.beginPath();x.arc(a,b,r*k*q,0,7);x.fillStyle=c;x.fill()}
+  if(s.group&&!near){if(!s.via)continue;s={name:s.group,side:'r',far:1}}
+  if(seen.has(s.name))continue;seen.add(s.name);
+  const w=x.measureText(s.name).width+12,h=fs+7,g=(s.far?46*z+6:11*k),d=s.side||'r',X=d=='r'?a+g:d=='l'?a-g-w:a-w/2,Yy=d=='t'?b-g-h:d=='b'?b+g:b-h/2;
+  x.globalAlpha=q;rr(X,Yy,w,h,5,INK);x.fillStyle=WH;x.fillText(s.name,X+6,Yy+h/2+1.5);x.globalAlpha=1}
+ if(act)vehicle(...act,Math.min(1,(tt-act[0].t0)/.15+.4))}
+// look picker
+const paint=()=>{const v=HUES[look.hue][look.mode].split(' '),s=document.documentElement.style;'panel text acc soft line ink sea'.split(' ').forEach((n,i)=>s.setProperty('--'+n,v[i]));
+ s.colorScheme=look.mode=='light'?'light':'dark';[INK,SEA,SEA2,LAND]=v.slice(5);
+ for(const b of $('hues').children)b.setAttribute('aria-pressed',b.dataset.v==look.hue);for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.v==look.mode);
+ if(all){ring();wake()}};
+const pick=o=>{look={...look,...o};try{localStorage.setItem('look',JSON.stringify(look))}catch{}paint()};
+for(const n in HUES){const b=mk('button'),i=mk('i');i.style.background=HUES[n].bright.split(' ')[6];b.append(i);b.dataset.v=n;b.title=HUES[n].name;b.setAttribute('aria-label',HUES[n].name);b.onclick=()=>pick({hue:n});$('hues').append(b)}
+for(const m of['Light','Bright','Dark']){const b=mk('button','',m);b.dataset.v=m.toLowerCase();b.onclick=()=>pick({mode:b.dataset.v});$('modes').append(b)}
+function ring(){halo??=document.createElement('canvas');halo.width=(MW+120)*1.6;halo.height=(MH+120)*1.6;const h=halo.getContext('2d');h.scale(1.6,1.6);h.translate(60,60);h.lineJoin='round';
+ for(const[w,c]of[[64,SEA2],[59,SEA],[38,SEA2],[33,SEA]]){h.lineWidth=w;h.strokeStyle=c;h.stroke(all)}}
+try{const s=JSON.parse(localStorage.getItem('look'));if(HUES[s?.hue]?.[s.mode]&&s.mode!='name')look={hue:s.hue,mode:s.mode}}catch{}
+paint();
+let shownText='';
+function text(){let d=0,m=Y.trips[0].m;for(const l of legs){if(tt<l.t0)break;d+=l.d*ease(cl((tt-l.t0)/(l.t1-l.t0)));m=l.m}
+ const fin=tt>=END,cur=fin?-1:spans.findIndex(s=>tt>=s.t0-.001&&tt<=s.t1+.09),v=[marks.filter(s=>s.t<=tt).length,new Set(shown.filter(s=>s.trip!=null&&!s.via&&s.t<=tt).map(s=>s.name)).size,spans.filter(s=>s.t1<=tt+.001).length,fmt(d)];
+ const key=v+'|'+m+cur+fin+playing+(tt>=DUR-.01);if(key!=shownText){shownText=key;v.forEach((n,i)=>tots[i].textContent=n);$('km').textContent=v[3];$('mon').textContent=fin?Y.year:MON[m];
+  rows.forEach((b,i)=>b.classList.toggle('on',i==cur));mons.forEach((b,i)=>{const had=Y.trips.some((t,j)=>t.m==i&&spans[j].t0<=tt);b.className=!fin&&cur>=0&&i==m?'on':had?'done':''});
+  $('play').textContent=playing?'Pause':tt>=DUR-.01?'Replay':'Play'}
+ let i=flips.length-1;while(flips[i].t>tt)i--;if(i!=flip){const f=flips[i],set=()=>{$('hi').textContent=f.hi;$('hi').lang=f.lang||'hi';$('en').textContent=f.en;$('bs').textContent=f.sub};
+  if(flip<0||still)set();else{const s=$('sign');s.classList.remove('flip');void s.offsetWidth;s.classList.add('flip');setTimeout(()=>{if(flip==i)set()},150)}flip=i}}
+function tick(now){raf=0;const dt=last?Math.min(.05,(now-last)/1e3):1/60;last=now;if(playing){tt+=dt;if(tt>=stop){tt=stop;playing=false}}
+ const g=goal();let rest=true;if(!cam||still)cam=g;else{const n=4,h=dt/n,w=5.2;for(let j=0;j<n;j++)for(let i=0;i<3;i++){const G=i==2?Math.log(g[2]):g[i],s=i==2?Math.log(cam[2]):cam[i];vel[i]+=(w*w*(G-s)-2*w*vel[i])*h;const q=s+vel[i]*h;cam[i]=i==2?Math.exp(q):q}
+  rest=Math.abs(g[0]-cam[0])+Math.abs(g[1]-cam[1])<.3&&Math.abs(g[2]/cam[2]-1)<.001}
+ draw();text();if(playing||!rest)raf=requestAnimationFrame(tick)}
+const ro=new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;k=cl(Math.min(W,H-BOT)/640,.75,1.1);TOP=W<900?58:40;BOT=document.querySelector('.board').offsetHeight+14;cam=null;vel=[0,0,0];wake()});
+Promise.all([fetch('states.json').then(r=>r.json()),document.fonts.load('700 16px Mukta').catch(()=>0)]).then(([st])=>{
+ all=new Path2D();for(const s of st){const p=new Path2D();for(const poly of s.p)for(const r of poly){r.forEach((q,i)=>i?p.lineTo(...P(q)):p.moveTo(...P(q)));p.closePath()}ST[s.n]=p;all.addPath(p)}
+ ring();
+ ro.observe(cv)}).catch(()=>{$('bs').textContent='The map could not load. Refresh to try again.'});
+}</script></body></html>
